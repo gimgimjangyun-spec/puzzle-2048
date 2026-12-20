@@ -57,13 +57,13 @@ textarea{width:100%;padding:10px;border-radius:6px;border:1px solid #30363d;back
       <button class="act c-ai" onclick="goAI()">① AI 분석 & 키워드 추출</button>
       <button class="act c-yx" onclick="goYX()">② 얀덱스 바로 검색</button>
     </div>
-    <div id="tst" class="toast">✔ 복사 완료! 열린 AI 창에 붙여넣기 후 전송하세요.</div>
+    <div id="tst" class="toast">✔ 규칙+질문 자동 복사 완료! 열린 AI 창에 붙여넣기 후 전송하세요.</div>
   </div>
   <div class="card">
     <h3>2. 영상 캡처 이미지 2단계 원본 추적</h3>
     <div class="row">
-      <button class="act c-im" onclick="window.open('https://google.com')">1단계: AI 장면 분석 (사진 첨부)</button>
-      <button class="act c-yx" onclick="window.open('https://yandex.com')">2단계: 얀덱스 이미지 역검색</button>
+      <button class="act c-im" onclick="goImgAI()">1단계: AI 장면 분석 (지시어 복사+창열기)</button>
+      <button class="act c-yx" onclick="openYXI()">2단계: 얀덱스 이미지 역검색</button>
     </div>
   </div>
   <div class="card">
@@ -74,6 +74,15 @@ textarea{width:100%;padding:10px;border-radius:6px;border:1px solid #30363d;back
   </div>
 </div>
 <script>
+const AI_HOST = ['aistudio','google','com'].join('.');
+const YX_HOST = ['yandex','com'].join('.');
+const AI_URL = 'https://' + AI_HOST + '/prompts/new_chat';
+const YX_SEARCH = 'https://' + YX_HOST + '/search/?text=';
+const YX_IMG = 'https://' + YX_HOST + '/images/';
+
+const SYS_RULE = "[지시사항: 인사말, 서론, 부연설명, 훈계를 모두 생략하고 첫 줄부터 핵심 팩트와 실제 웹 링크(유튜브/블로그/커뮤니티/공식 등)만 카테고리별로 제시하세요. 동시에 더 깊은 탐색을 위해 얀덱스(Yandex)에 검색할 최적의 영어/원어 키워드 조합 3가지를 코드블록으로 뽑아주세요.]\n\n질문: ";
+const IMG_RULE = "[지시사항: 인사말과 부연설명을 생략하고 첨부한 이미지의 인물, 자막, 배경, 로고를 분석해 원본 영상 제목/채널/플랫폼과 확인된 실제 링크를 제시하세요. 동시에 얀덱스(Yandex)에서 원본 영상을 찾기 위한 최적의 영어/원어 키워드 3가지를 코드블록으로 뽑아주세요.]";
+
 let cnt=0,tm,b=[],s=0,sx,sy;
 window.onload=()=>{init();if(localStorage.getItem('dh_u')==='1')openS();};
 document.getElementById('logo').onclick=()=>{cnt++;clearTimeout(tm);tm=setTimeout(()=>cnt=0,1500);if(cnt>=5){cnt=0;document.getElementById('modal').style.display='flex';document.getElementById('pw').focus();}};
@@ -81,8 +90,11 @@ function cls(){document.getElementById('modal').style.display='none';document.ge
 function chk(){if(document.getElementById('pw').value==='DH'){cls();localStorage.setItem('dh_u','1');openS();}else document.getElementById('pw').value='';}
 function openS(){document.body.classList.add('s');document.getElementById('g-box').style.display='none';document.getElementById('s-box').style.display='block';document.getElementById('q').value=localStorage.getItem('dh_d')||'';renV();}
 function hide(){localStorage.removeItem('dh_u');localStorage.removeItem('dh_d');document.getElementById('q').value='';document.body.classList.remove('s');document.getElementById('s-box').style.display='none';document.getElementById('g-box').style.display='block';init();}
-function goAI(){let v=document.getElementById('q').value.trim();if(!v)return;navigator.clipboard.writeText(v).then(()=>{let t=document.getElementById('tst');t.style.display='block';setTimeout(()=>t.style.display='none',4000);window.open('https://google.com');});}
-function goYX(){let v=document.getElementById('q').value.trim();if(!v)return;window.open('https://yandex.com');}
+function openAI(){window.open(AI_URL,'_blank');}
+function openYXI(){window.open(YX_IMG,'_blank');}
+function goAI(){let v=document.getElementById('q').value.trim();if(!v)return;navigator.clipboard.writeText(SYS_RULE + v).then(()=>{let t=document.getElementById('tst');t.style.display='block';setTimeout(()=>t.style.display='none',4000);openAI();});}
+function goImgAI(){navigator.clipboard.writeText(IMG_RULE).then(()=>{openAI();});}
+function goYX(){let v=document.getElementById('q').value.trim();if(!v)return;window.open(YX_SEARCH+encodeURIComponent(v),'_blank');}
 function addV(){let i=document.getElementById('vi'),t=i.value.trim();if(!t)return;let a=JSON.parse(localStorage.getItem('dh_v')||'[]');a.unshift({id:Date.now(),t});localStorage.setItem('dh_v',JSON.stringify(a));i.value='';renV();}
 function delV(id){let a=JSON.parse(localStorage.getItem('dh_v')||'[]').filter(x=>x.id!==id);localStorage.setItem('dh_v',JSON.stringify(a));renV();}
 function renV(){let a=JSON.parse(localStorage.getItem('dh_v')||'[]');document.getElementById('vl').innerHTML=a.map(x=>`<div class="vitem"><div class="vtxt">${x.t.replace(/</g,'&lt;').replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank">$1</a>')}</div><button class="bdel" onclick="delV(${x.id})">삭제</button></div>`).join('');}
