@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>2048</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif}
 body{background:#faf8ef;color:#776e65;display:flex;justify-content:center;align-items:center;min-height:100vh;user-select:none}
-body.s{background:#0d1117;color:#c9d1d9;align-items:flex-start;padding:16px}
+body.s{background:#0d1117;color:#e6edf3;align-items:flex-start;padding:16px}
 #g-box{width:100%;max-width:380px;padding:15px;text-align:center}
 .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
 #logo{font-size:38px;font-weight:bold;cursor:pointer}
@@ -17,59 +17,73 @@ body.s{background:#0d1117;color:#c9d1d9;align-items:flex-start;padding:16px}
 #grid{background:#bbada0;border-radius:8px;padding:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;aspect-ratio:1/1;touch-action:none;margin-top:12px}
 .c{background:rgba(238,228,218,.35);border-radius:5px;display:flex;justify-content:center;align-items:center;font-size:26px;font-weight:bold}
 .v2{background:#eee4da}.v4{background:#ede0c8}.v8{background:#f2b179;color:#fff}.v16{background:#f59563;color:#fff}.v32{background:#f67c5f;color:#fff}.v64{background:#f65e3b;color:#fff}.v128,.v256,.v512{background:#edcf72;color:#fff;font-size:22px}.v1024,.v2048{background:#edc22e;color:#fff;font-size:18px}
-#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);justify-content:center;align-items:center;z-index:99}
-.mbox{background:#161b22;padding:18px;border-radius:10px;border:1px solid #30363d;width:260px;text-align:center}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);justify-content:center;align-items:center;z-index:99}
+.mbox{background:#161b22;padding:18px;border-radius:10px;border:1px solid #30363d;width:250px;text-align:center}
 .mbox input{width:100%;padding:10px;margin-bottom:10px;border-radius:6px;border:1px solid #30363d;background:#0d1117;color:#fff;text-align:center;font-size:16px}
 .mbtns{display:flex;gap:8px}.mbtns button{flex:1;padding:8px;border:0;border-radius:6px;font-weight:bold;cursor:pointer;color:#fff}
-#s-box{display:none;width:100%;max-width:650px;margin:0 auto;user-select:text}
-.tbar{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #30363d;padding-bottom:10px;margin-bottom:16px}
-.btn-h{background:#da3633;color:#fff;border:0;padding:8px 12px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px}
+#s-box{display:none;width:100%;max-width:600px;margin:0 auto;user-select:text}
+.tbar{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid #21262d}
+.tbar span{font-size:14px;font-weight:700;letter-spacing:1px;color:#8b949e}
+.btn-h{background:#21262d;color:#f85149;border:1px solid #30363d;padding:6px 12px;border-radius:6px;font-weight:600;cursor:pointer;font-size:12px}
 .card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px;margin-bottom:14px}
-.card h3{font-size:14px;margin-bottom:10px;color:#58a6ff}
-textarea{width:100%;padding:10px;border-radius:6px;border:1px solid #30363d;background:#0d1117;color:#c9d1d9;font-size:14px;resize:vertical}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.act{flex:1;min-width:130px;padding:11px;border:0;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px;color:#fff}
-.c-yx{background:#d93829}.c-kr{background:#238636}.c-im{background:#1f6feb}.c-sv{background:#8957e5;width:100%;margin-top:8px}
+.lbl{font-size:11px;font-weight:700;letter-spacing:1px;color:#8b949e;margin-bottom:10px;display:block}
+textarea{width:100%;padding:10px;border-radius:6px;border:1px solid #30363d;background:#0d1117;color:#e6edf3;font-size:14px;resize:vertical;outline:none}
+textarea:focus{border-color:#58a6ff}
+.row{display:flex;gap:8px;margin-top:8px}
+.act{flex:1;padding:10px;border:0;border-radius:6px;font-weight:600;cursor:pointer;font-size:13px;color:#fff;text-align:center}
+.c-yx{background:#d93829}.c-kr{background:#238636}.c-bg{background:#1f6feb}.c-gy{background:#30363d}.c-sv{background:#8957e5;width:100%;margin-top:8px}
 .st{font-size:12px;color:#3fb950;margin-top:6px;display:none}
+#crop-wrap{display:none;margin-top:10px;text-align:center;background:#0d1117;padding:8px;border-radius:6px;border:1px solid #30363d}
+#cv{max-width:100%;max-height:280px;touch-action:none;cursor:crosshair;border-radius:4px}
 .vitem{background:#0d1117;border:1px solid #30363d;padding:10px;border-radius:6px;margin-top:8px;display:flex;justify-content:space-between;gap:8px}
-.vtxt{font-size:13px;white-space:pre-wrap;word-break:break-all;line-height:1.4}.vtxt a{color:#58a6ff}
-.bdel{background:#30363d;color:#f85149;border:0;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px;height:fit-content}
+.vtxt{font-size:13px;white-space:pre-wrap;word-break:break-all;line-height:1.4}.vtxt a{color:#58a6ff;text-decoration:none}
+.bdel{background:transparent;color:#8b949e;border:0;cursor:pointer;font-size:12px}
 </style>
 </head>
 <body>
 <div id="g-box">
   <div class="hd"><div id="logo">2048</div><div class="sc">SCORE<span id="sc">0</span></div></div>
-  <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px">스와이프 또는 방향키 조작</span><button class="btn-g" onclick="init()">새 게임</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px">2048</span><button class="btn-g" onclick="init()">New</button></div>
   <div id="grid"></div>
 </div>
 <div id="modal">
   <div class="mbox">
     <input type="password" id="pw" placeholder="Code" onkeyup="if(event.key==='Enter')chk()">
-    <div class="mbtns"><button style="background:#30363d" onclick="cls()">취소</button><button style="background:#238636" onclick="chk()">확인</button></div>
+    <div class="mbtns"><button style="background:#30363d" onclick="cls()">Cancel</button><button style="background:#238636" onclick="chk()">OK</button></div>
   </div>
 </div>
 <div id="s-box">
-  <div class="tbar"><strong style="color:#58a6ff">PRIVATE SEARCH HUB</strong><button class="btn-h" onclick="hide()">게임 복귀 (초기화)</button></div>
+  <div class="tbar"><span>HUB</span><button class="btn-h" onclick="hide()">EXIT</button></div>
   <div class="card">
-    <h3>1. 원클릭 자동 영어번역 & 검열 없는 얀덱스 검색</h3>
-    <textarea id="q" rows="2" placeholder="핵심 키워드를 한국어로 입력 (예: 파란머리 댄스 풀버전)" oninput="localStorage.setItem('dh_d',this.value)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();goEnYX();}"></textarea>
+    <span class="lbl">SEARCH</span>
+    <textarea id="q" rows="2" placeholder="검색어" oninput="localStorage.setItem('dh_d',this.value)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();goEnYX();}"></textarea>
     <div class="row">
-      <button class="act c-yx" onclick="goEnYX()">① 자동 영어번역 → 얀덱스 직행</button>
-      <button class="act c-kr" onclick="goKrYX()">② 한국어 그대로 얀덱스 검색</button>
+      <button class="act c-yx" onclick="goEnYX()">번역 검색</button>
+      <button class="act c-kr" onclick="goKrYX()">원문 검색</button>
     </div>
-    <div id="st" class="st">영어 변환 중... 잠시 후 얀덱스가 열립니다.</div>
+    <div id="st" class="st"></div>
   </div>
   <div class="card">
-    <h3>2. 비검열 이미지 역검색 (자막/여백 자르고 업로드 권장)</h3>
-    <div class="row">
-      <button class="act c-yx" onclick="openUrl('yandex.com','/images/')">얀덱스 이미지 역검색</button>
-      <button class="act c-im" onclick="openUrl('tineye.com','/')">티나아이(TinEye) 원본 추적</button>
+    <span class="lbl">IMAGE</span>
+    <input type="file" id="f-in" accept="image/*" style="display:none" onchange="loadImg(event)">
+    <div class="row" style="margin-top:0">
+      <button class="act c-gy" onclick="document.getElementById('f-in').click()">사진 불러오기</button>
+      <button class="act c-yx" onclick="openUrl('yandex.com','/images/')">Yandex</button>
+      <button class="act c-bg" onclick="openUrl('bing.com','/visualsearch')">Bing</button>
     </div>
+    <div id="crop-wrap">
+      <canvas id="cv"></canvas>
+      <div class="row">
+        <button class="act c-gy" onclick="resetCrop()">초기화</button>
+        <button class="act c-kr" onclick="copyCrop()">자르기 & 복사</button>
+      </div>
+    </div>
+    <div id="ist" class="st"></div>
   </div>
   <div class="card">
-    <h3>3. 개인 링크 금고 (수동 영구 저장)</h3>
-    <textarea id="vi" rows="2" placeholder="보관할 링크나 메모를 붙여넣으세요..."></textarea>
-    <button class="act c-sv" onclick="addV()">+ 금고에 저장</button>
+    <span class="lbl">VAULT</span>
+    <textarea id="vi" rows="2" placeholder="URL / 메모"></textarea>
+    <button class="act c-sv" onclick="addV()">저장</button>
     <div id="vl"></div>
   </div>
 </div>
@@ -81,20 +95,78 @@ function cls(){document.getElementById('modal').style.display='none';document.ge
 function chk(){if(document.getElementById('pw').value==='DH'){cls();localStorage.setItem('dh_u','1');openS();}else document.getElementById('pw').value='';}
 function openS(){document.body.classList.add('s');document.getElementById('g-box').style.display='none';document.getElementById('s-box').style.display='block';document.getElementById('q').value=localStorage.getItem('dh_d')||'';renV();}
 function hide(){localStorage.removeItem('dh_u');localStorage.removeItem('dh_d');document.getElementById('q').value='';document.body.classList.remove('s');document.getElementById('s-box').style.display='none';document.getElementById('g-box').style.display='block';init();}
-function openUrl(host,path){window.open('https://'+host+path,'_blank');}
+
+function openUrl(h,p){window.open('https://'+h+p,'_blank');}
 function goKrYX(){let v=document.getElementById('q').value.trim();if(!v)return;openUrl('yandex.com','/search/?text='+encodeURIComponent(v));}
 async function goEnYX(){
   let v=document.getElementById('q').value.trim();if(!v)return;
-  let st=document.getElementById('st');st.style.display='block';st.innerText='영어 변환 중...';
+  let st=document.getElementById('st');st.style.display='block';st.innerText='번역 중...';
   try{
     let api='https://api.'+'mymemory.translated.net'+'/get?q='+encodeURIComponent(v)+'&langpair=ko|en';
     let res=await fetch(api);let data=await res.json();
     let en=(data&&data.responseData&&data.responseData.translatedText)?data.responseData.translatedText:v;
-    st.innerText='변환 완료: "'+en+'" → 얀덱스 이동 중';
+    st.innerText=en;
     openUrl('yandex.com','/search/?text='+encodeURIComponent(en));
   }catch(e){openUrl('yandex.com','/search/?text='+encodeURIComponent(v));}
-  setTimeout(()=>st.style.display='none',3000);
+  setTimeout(()=>st.style.display='none',2500);
 }
+
+let imgObj=null,drag=false,x0=0,y0=0,x1=0,y1=0;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+window.addEventListener('paste',e=>{
+  if(document.getElementById('s-box').style.display!=='block')return;
+  for(let it of e.clipboardData.items){if(it.type.indexOf('image')!==-1){loadBlob(it.getAsFile());break;}}
+});
+function loadImg(e){if(e.target.files[0])loadBlob(e.target.files[0]);}
+function loadBlob(blob){
+  let r=new FileReader();
+  r.onload=ev=>{
+    imgObj=new Image();
+    imgObj.onload=()=>{document.getElementById('crop-wrap').style.display='block';resetCrop();};
+    imgObj.src=ev.target.result;
+  };
+  r.readAsDataURL(blob);
+}
+function resetCrop(){
+  if(!imgObj)return;
+  cv.width=imgObj.width;cv.height=imgObj.height;
+  x0=0;y0=0;x1=cv.width;y1=cv.height;
+  ctx.drawImage(imgObj,0,0);
+}
+function getPos(e){
+  let rect=cv.getBoundingClientRect();
+  let cx=e.touches?e.touches[0].clientX:e.clientX;
+  let cy=e.touches?e.touches[0].clientY:e.clientY;
+  return{x:(cx-rect.left)*(cv.width/rect.width),y:(cy-rect.top)*(cv.height/rect.height)};
+}
+function startD(e){if(!imgObj)return;e.preventDefault();drag=true;let p=getPos(e);x0=x1=p.x;y0=y1=p.y;}
+function moveD(e){
+  if(!drag)return;e.preventDefault();let p=getPos(e);x1=p.x;y1=p.y;
+  ctx.drawImage(imgObj,0,0);
+  ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(0,0,cv.width,cv.height);
+  let rx=Math.min(x0,x1),ry=Math.min(y0,y1),rw=Math.abs(x1-x0),rh=Math.abs(y1-y0);
+  if(rw>5&&rh>5){ctx.drawImage(imgObj,rx,ry,rw,rh,rx,ry,rw,rh);ctx.strokeStyle='#3fb950';ctx.lineWidth=Math.max(2,cv.width/150);ctx.strokeRect(rx,ry,rw,rh);}
+}
+function endD(){drag=false;}
+cv.onmousedown=startD;cv.onmousemove=moveD;window.onmouseup=endD;
+cv.ontouchstart=startD;cv.ontouchmove=moveD;cv.ontouchend=endD;
+
+function copyCrop(){
+  if(!imgObj)return;
+  let rx=Math.min(x0,x1),ry=Math.min(y0,y1),rw=Math.abs(x1-x0),rh=Math.abs(y1-y0);
+  if(rw<10||rh<10){rx=0;ry=0;rw=cv.width;rh=cv.height;}
+  let tcv=document.createElement('canvas');tcv.width=rw;tcv.height=rh;
+  tcv.getContext('2d').drawImage(imgObj,rx,ry,rw,rh,0,0,rw,rh);
+  tcv.toBlob(async blob=>{
+    let ist=document.getElementById('ist');ist.style.display='block';
+    try{
+      await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+      ist.innerText='복사됨';
+    }catch(err){ist.innerText='복사 실패';}
+    setTimeout(()=>ist.style.display='none',2500);
+  },'image/png');
+}
+
 function addV(){let i=document.getElementById('vi'),t=i.value.trim();if(!t)return;let a=JSON.parse(localStorage.getItem('dh_v')||'[]');a.unshift({id:Date.now(),t});localStorage.setItem('dh_v',JSON.stringify(a));i.value='';renV();}
 function delV(id){let a=JSON.parse(localStorage.getItem('dh_v')||'[]').filter(x=>x.id!==id);localStorage.setItem('dh_v',JSON.stringify(a));renV();}
 function renV(){let a=JSON.parse(localStorage.getItem('dh_v')||'[]');document.getElementById('vl').innerHTML=a.map(x=>`<div class="vitem"><div class="vtxt">${x.t.replace(/</g,'&lt;').replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank">$1</a>')}</div><button class="bdel" onclick="delV(${x.id})">삭제</button></div>`).join('');}
