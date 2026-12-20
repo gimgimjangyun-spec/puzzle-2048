@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>2048</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#faf8ef;color:#776e65;display:flex;justify-content:center;align-items:center;min-height:100vh;user-select:none}
+body.s{background:#0d1117;color:#c9d1d9;align-items:flex-start;padding:16px}
+#g-box{width:100%;max-width:380px;padding:15px;text-align:center}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+#logo{font-size:38px;font-weight:bold;cursor:pointer}
+.sc{background:#bbada0;color:#fff;padding:6px 14px;border-radius:6px;font-size:13px;font-weight:bold}
+.sc span{display:block;font-size:18px}
+.btn-g{background:#8f7a66;color:#fff;border:0;padding:8px 14px;border-radius:6px;font-weight:bold;cursor:pointer}
+#grid{background:#bbada0;border-radius:8px;padding:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;aspect-ratio:1/1;touch-action:none;margin-top:12px}
+.c{background:rgba(238,228,218,.35);border-radius:5px;display:flex;justify-content:center;align-items:center;font-size:26px;font-weight:bold}
+.v2{background:#eee4da}.v4{background:#ede0c8}.v8{background:#f2b179;color:#fff}.v16{background:#f59563;color:#fff}.v32{background:#f67c5f;color:#fff}.v64{background:#f65e3b;color:#fff}.v128,.v256,.v512{background:#edcf72;color:#fff;font-size:22px}.v1024,.v2048{background:#edc22e;color:#fff;font-size:18px}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);justify-content:center;align-items:center;z-index:99}
+.mbox{background:#161b22;padding:18px;border-radius:10px;border:1px solid #30363d;width:260px;text-align:center}
+.mbox input{width:100%;padding:10px;margin-bottom:10px;border-radius:6px;border:1px solid #30363d;background:#0d1117;color:#fff;text-align:center;font-size:16px}
+.mbtns{display:flex;gap:8px}.mbtns button{flex:1;padding:8px;border:0;border-radius:6px;font-weight:bold;cursor:pointer;color:#fff}
+#s-box{display:none;width:100%;max-width:650px;margin:0 auto;user-select:text}
+.tbar{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #30363d;padding-bottom:10px;margin-bottom:16px}
+.btn-h{background:#da3633;color:#fff;border:0;padding:8px 12px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:12px}
+.card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px;margin-bottom:14px}
+.card h3{font-size:14px;margin-bottom:10px;color:#58a6ff}
+textarea{width:100%;padding:10px;border-radius:6px;border:1px solid #30363d;background:#0d1117;color:#c9d1d9;font-size:14px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.act{flex:1;min-width:130px;padding:10px;border:0;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px;color:#fff}
+.c-ai{background:#238636}.c-yx{background:#d93829}.c-im{background:#1f6feb}.c-sv{background:#8957e5;width:100%;margin-top:8px}
+.toast{font-size:12px;color:#3fb950;margin-top:6px;display:none}
+.vitem{background:#0d1117;border:1px solid #30363d;padding:10px;border-radius:6px;margin-top:8px;display:flex;justify-content:space-between;gap:8px}
+.vtxt{font-size:13px;white-space:pre-wrap;word-break:break-all;line-height:1.4}.vtxt a{color:#58a6ff}
+.bdel{background:#30363d;color:#f85149;border:0;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px;height:fit-content}
+</style>
+</head>
+<body>
+<div id="g-box">
+  <div class="hd"><div id="logo">2048</div><div class="sc">SCORE<span id="sc">0</span></div></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px">스와이프 또는 방향키 조작</span><button class="btn-g" onclick="init()">새 게임</button></div>
+  <div id="grid"></div>
+</div>
+<div id="modal">
+  <div class="mbox">
+    <input type="password" id="pw" placeholder="Code" onkeyup="if(event.key==='Enter')chk()">
+    <div class="mbtns"><button style="background:#30363d" onclick="cls()">취소</button><button style="background:#238636" onclick="chk()">확인</button></div>
+  </div>
+</div>
+<div id="s-box">
+  <div class="tbar"><strong style="color:#58a6ff">PRIVATE SEARCH HUB</strong><button class="btn-h" onclick="hide()">게임 복귀 (초기화)</button></div>
+  <div class="card">
+    <h3>1. 한국어 AI 키워드 변환 & 검열 없는 검색</h3>
+    <textarea id="q" rows="2" placeholder="찾을 내용을 한국어로 입력... (자동 유지됨)" oninput="localStorage.setItem('dh_d',this.value)"></textarea>
+    <div class="row">
+      <button class="act c-ai" onclick="goAI()">① AI 분석 & 키워드 추출</button>
+      <button class="act c-yx" onclick="goYX()">② 얀덱스 바로 검색</button>
+    </div>
+    <div id="tst" class="toast">✔ 복사 완료! 열린 AI 창에 붙여넣기 후 전송하세요.</div>
+  </div>
+  <div class="card">
+    <h3>2. 영상 캡처 이미지 2단계 원본 추적</h3>
+    <div class="row">
+      <button class="act c-im" onclick="window.open('https://google.com')">1단계: AI 장면 분석 (사진 첨부)</button>
+      <button class="act c-yx" onclick="window.open('https://yandex.com')">2단계: 얀덱스 이미지 역검색</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>3. 개인 링크 금고 (수동 영구 저장)</h3>
+    <textarea id="vi" rows="2" placeholder="보관할 링크나 키워드를 붙여넣으세요..."></textarea>
+    <button class="act c-sv" onclick="addV()">+ 금고에 저장</button>
+    <div id="vl"></div>
+  </div>
+</div>
+<script>
+let cnt=0,tm,b=[],s=0,sx,sy;
+window.onload=()=>{init();if(localStorage.getItem('dh_u')==='1')openS();};
+document.getElementById('logo').onclick=()=>{cnt++;clearTimeout(tm);tm=setTimeout(()=>cnt=0,1500);if(cnt>=5){cnt=0;document.getElementById('modal').style.display='flex';document.getElementById('pw').focus();}};
+function cls(){document.getElementById('modal').style.display='none';document.getElementById('pw').value='';}
+function chk(){if(document.getElementById('pw').value==='DH'){cls();localStorage.setItem('dh_u','1');openS();}else document.getElementById('pw').value='';}
+function openS(){document.body.classList.add('s');document.getElementById('g-box').style.display='none';document.getElementById('s-box').style.display='block';document.getElementById('q').value=localStorage.getItem('dh_d')||'';renV();}
+function hide(){localStorage.removeItem('dh_u');localStorage.removeItem('dh_d');document.getElementById('q').value='';document.body.classList.remove('s');document.getElementById('s-box').style.display='none';document.getElementById('g-box').style.display='block';init();}
+function goAI(){let v=document.getElementById('q').value.trim();if(!v)return;navigator.clipboard.writeText(v).then(()=>{let t=document.getElementById('tst');t.style.display='block';setTimeout(()=>t.style.display='none',4000);window.open('https://google.com');});}
+function goYX(){let v=document.getElementById('q').value.trim();if(!v)return;window.open('https://yandex.com');}
+function addV(){let i=document.getElementById('vi'),t=i.value.trim();if(!t)return;let a=JSON.parse(localStorage.getItem('dh_v')||'[]');a.unshift({id:Date.now(),t});localStorage.setItem('dh_v',JSON.stringify(a));i.value='';renV();}
+function delV(id){let a=JSON.parse(localStorage.getItem('dh_v')||'[]').filter(x=>x.id!==id);localStorage.setItem('dh_v',JSON.stringify(a));renV();}
+function renV(){let a=JSON.parse(localStorage.getItem('dh_v')||'[]');document.getElementById('vl').innerHTML=a.map(x=>`<div class="vitem"><div class="vtxt">${x.t.replace(/</g,'&lt;').replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank">$1</a>')}</div><button class="bdel" onclick="delV(${x.id})">삭제</button></div>`).join('');}
+function init(){b=Array(4).fill().map(()=>Array(4).fill(0));s=0;add();add();draw();}
+function add(){let e=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(!b[r][c])e.push({r,c});if(e.length){let{r,c}=e[Math.floor(Math.random()*e.length)];b[r][c]=Math.random()<.9?2:4;}}
+function draw(){document.getElementById('sc').innerText=s;let g=document.getElementById('grid');g.innerHTML='';for(let r=0;r<4;r++)for(let c=0;c<4;c++){let v=b[r][c],d=document.createElement('div');d.className='c'+(v?' v'+v:'');d.innerText=v||'';g.appendChild(d);}}
+function sl(r){let a=r.filter(x=>x);for(let i=0;i<a.length-1;i++)if(a[i]===a[i+1]){a[i]*=2;s+=a[i];a.splice(i+1,1);}while(a.length<4)a.push(0);return a;}
+function mv(d){if(document.getElementById('s-box').style.display==='block')return;let o=JSON.stringify(b);if(d==='L'||d==='R')for(let r=0;r<4;r++){let w=d==='R'?[...b[r]].reverse():b[r];w=sl(w);b[r]=d==='R'?w.reverse():w;}else for(let c=0;c<4;c++){let w=[b[0][c],b[1][c],b[2][c],b[3][c]];if(d==='D')w.reverse();w=sl(w);if(d==='D')w.reverse();for(let r=0;r<4;r++)b[r][c]=w[r];}if(o!==JSON.stringify(b)){add();draw();}}
+window.onkeydown=e=>{if(e.key==='ArrowLeft')mv('L');if(e.key==='ArrowRight')mv('R');if(e.key==='ArrowUp')mv('U');if(e.key==='ArrowDown')mv('D');};
+let ge=document.getElementById('grid');ge.ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;};ge.ontouchend=e=>{let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>Math.abs(dy)){if(Math.abs(dx)>30)mv(dx>0?'R':'L');}else if(Math.abs(dy)>30)mv(dy>0?'D':'U');};
+</script>
+</body>
+</html>
